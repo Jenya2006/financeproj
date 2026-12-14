@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Доступ запрещён{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>403 — доступ запрещён</h1>
+  <p>У вас недостаточно прав для этого действия или записи принадлежат другому пользователю.</p>
+  <p><a class="btn" href="{% url 'home' %}">На главную</a></p>
+</div>
+{% endblock %}

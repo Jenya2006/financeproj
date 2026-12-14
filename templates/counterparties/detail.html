@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}{{ object.name }}{% endblock %}
+{% block content %}
+<div class="row-between">
+  <h1>{{ object.name }}</h1>
+  <div>
+    {% if can_write %}<a class="btn" href="{% url 'counterparty_update' object.pk %}">Изменить</a>{% endif %}
+    {% if can_approve %}<a class="btn btn-danger" href="{% url 'counterparty_delete' object.pk %}">Удалить</a>{% endif %}
+    <a class="btn" href="{% url 'counterparty_list' %}">К списку</a>
+  </div>
+</div>
+
+<div class="card">
+  <dl class="props">
+    <dt>ИНН</dt><dd>{{ object.inn|default:"—" }}</dd>
+    <dt>Телефон</dt><dd>{{ object.phone|default:"—" }}</dd>
+    <dt>E-mail</dt><dd>{{ object.email|default:"—" }}</dd>
+  </dl>
+</div>
+
+<div class="grid cols-3">
+  <div class="card stat stat-income"><span>Получено</span><strong>{{ totals.income|floatformat:"2g" }} ₽</strong></div>
+  <div class="card stat stat-expense"><span>Выплачено</span><strong>{{ totals.expense|floatformat:"2g" }} ₽</strong></div>
+  <div class="card stat"><span>Сальдо</span><strong class="{% if totals.balance < 0 %}neg{% else %}pos{% endif %}">{{ totals.balance|floatformat:"2g" }} ₽</strong></div>
+</div>
+
+<div class="grid cols-2">
+  <div class="card"><h2>Последние операции</h2>
+    <table class="table">
+      {% for t in transactions %}<tr><td><a href="{{ t.get_absolute_url }}">{{ t.date|date:"d.m.Y" }}</a></td><td>{{ t.category }}</td>
+        <td class="num {% if t.kind == 'income' %}pos{% else %}neg{% endif %}">{{ t.amount|floatformat:"2g" }}</td></tr>
+      {% empty %}<tr><td>Операций нет</td></tr>{% endfor %}
+    </table></div>
+  <div class="card"><h2>Документы</h2>
+    <table class="table">
+      {% for d in documents %}<tr><td><a href="{{ d.get_absolute_url }}">{{ d }}</a></td>
+        <td><span class="badge status-{{ d.status }}">{{ d.get_status_display }}</span></td></tr>
+      {% empty %}<tr><td>Документов нет</td></tr>{% endfor %}
+    </table></div>
+</div>
+{% endblock %}

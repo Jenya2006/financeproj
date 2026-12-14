@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Контрагенты{% endblock %}
+{% block content %}
+<div class="row-between">
+  <h1>Контрагенты</h1>
+  <a class="btn btn-primary" href="{% url 'counterparty_create' %}">+ Новый контрагент</a>
+</div>
+
+<form method="get" class="card filters">
+  <div class="filter-grid">
+    {% for field in filter_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+  </div>
+  <div class="actions"><button class="btn btn-primary">Найти</button> <a class="btn" href="{% url 'counterparty_list' %}">Сбросить</a></div>
+</form>
+
+<div class="card">
+  <table class="table">
+    <tr><th>Наименование</th><th>ИНН</th><th class="num">Операций</th><th class="num">Получено</th><th class="num">Выплачено</th></tr>
+    {% for c in object_list %}
+    <tr>
+      <td><a href="{{ c.get_absolute_url }}">{{ c.name }}</a></td>
+      <td>{{ c.inn|default:"—" }}</td>
+      <td class="num">{{ c.ops }}</td>
+      <td class="num pos">{{ c.income|floatformat:"2g" }}</td>
+      <td class="num neg">{{ c.expense|floatformat:"2g" }}</td>
+    </tr>
+    {% empty %}<tr><td colspan="5">Контрагенты не найдены</td></tr>{% endfor %}
+  </table>
+  {% include '_pagination.html' %}
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Документы{% endblock %}
+{% block content %}
+<div class="row-between">
+  <h1>Финансовые документы</h1>
+  <a class="btn btn-primary" href="{% url 'document_create' %}">+ Новый документ</a>
+</div>
+
+<form method="get" class="card filters">
+  <div class="filter-grid">
+    {% for field in filter_form %}
+      <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>
+    {% endfor %}
+  </div>
+  <div class="actions"><button class="btn btn-primary">Найти</button> <a class="btn" href="{% url 'document_list' %}">Сбросить</a></div>
+</form>
+
+<div class="card">
+  <table class="table">
+    <tr><th>Документ</th><th>Контрагент</th><th>Автор</th><th>Статус</th><th class="num">Сумма</th></tr>
+    {% for d in object_list %}
+    <tr>
+      <td><a href="{{ d.get_absolute_url }}">{{ d }}</a></td>
+      <td>{{ d.counterparty }}</td><td>{{ d.author }}</td>
+      <td><span class="badge status-{{ d.status }}">{{ d.get_status_display }}</span></td>
+      <td class="num">{{ d.amount|floatformat:"2g" }}</td>
+    </tr>
+    {% empty %}<tr><td colspan="5">Документы не найдены</td></tr>{% endfor %}
+  </table>
+  {% include '_pagination.html' %}
+</div>
+{% endblock %}

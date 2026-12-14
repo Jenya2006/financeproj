@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Отчёты{% endblock %}
+{% block content %}
+<h1>Отчёт за период</h1>
+
+<form method="get" class="card filters">
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="filter-grid">
+    {% for field in form %}
+      <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+        {% for e in field.errors %}<small class="error">{{ e }}</small>{% endfor %}</div>
+    {% endfor %}
+  </div>
+  <div class="actions"><button class="btn btn-primary">Сформировать</button></div>
+</form>
+
+{% if report %}
+<div class="grid cols-3">
+  <div class="card stat stat-income"><span>Доходы</span><strong>{{ report.summary.income|floatformat:"2g" }} ₽</strong></div>
+  <div class="card stat stat-expense"><span>Расходы</span><strong>{{ report.summary.expense|floatformat:"2g" }} ₽</strong></div>
+  <div class="card stat"><span>Результат ({{ report.summary.count }} опер.)</span>
+    <strong class="{% if report.summary.balance < 0 %}neg{% else %}pos{% endif %}">{{ report.summary.balance|floatformat:"2g" }} ₽</strong></div>
+</div>
+
+<div class="card">
+  <h2>По категориям</h2>
+  <table class="table">
+    <tr><th>Категория</th><th>Тип</th><th class="num">Сумма</th><th class="num">Доля</th></tr>
+    {% for c in report.categories %}
+    <tr><td>{{ c.category__name }}</td><td>{% if c.kind == 'income' %}Доход{% else %}Расход{% endif %}</td>
+      <td class="num">{{ c.sum|floatformat:"2g" }}</td><td class="num">{{ c.share }}%</td></tr>
+    {% empty %}<tr><td colspan="4">Нет данных</td></tr>{% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h2>По контрагентам</h2>
+  <table class="table">
+    <tr><th>Контрагент</th><th class="num">Получено</th><th class="num">Выплачено</th></tr>
+    {% for c in report.counterparties %}
+    <tr><td><a href="{% url 'counterparty_detail' c.counterparty__id %}">{{ c.counterparty__name }}</a></td>
+      <td class="num pos">{{ c.income|floatformat:"2g" }}</td><td class="num neg">{{ c.expense|floatformat:"2g" }}</td></tr>
+    {% empty %}<tr><td colspan="3">Нет данных</td></tr>{% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

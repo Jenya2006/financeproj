@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Документ{% endblock %}
+{% block content %}
+<div class="row-between">
+  <h1>{{ object }}</h1>
+  <div>
+    {% if can_edit %}<a class="btn" href="{% url 'document_update' object.pk %}">Изменить</a>{% endif %}
+    {% if can_delete %}<a class="btn btn-danger" href="{% url 'document_delete' object.pk %}">Удалить</a>{% endif %}
+    <a class="btn" href="{% url 'document_list' %}">К списку</a>
+  </div>
+</div>
+
+<div class="card">
+  <dl class="props">
+    <dt>Статус</dt><dd><span class="badge status-{{ object.status }}">{{ object.get_status_display }}</span></dd>
+    <dt>Контрагент</dt><dd><a href="{{ object.counterparty.get_absolute_url }}">{{ object.counterparty }}</a></dd>
+    <dt>Сумма</dt><dd><strong>{{ object.amount|floatformat:"2g" }} ₽</strong></dd>
+    <dt>Автор</dt><dd>{{ object.author }}</dd>
+    <dt>Описание</dt><dd>{{ object.description|default:"—" }}</dd>
+  </dl>
+
+  <div class="actions">
+    {% if can_submit %}
+      <form method="post" action="{% url 'document_status' object.pk 'submit' %}" class="inline">{% csrf_token %}<button class="btn btn-primary">Отправить на согласование</button></form>
+    {% endif %}
+    {% if can_decide %}
+      <form method="post" action="{% url 'document_status' object.pk 'approve' %}" class="inline">{% csrf_token %}<button class="btn btn-success">Согласовать</button></form>
+      <form method="post" action="{% url 'document_status' object.pk 'reject' %}" class="inline">{% csrf_token %}<button class="btn btn-danger">Отклонить</button></form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Операции по документу</h2>
+  <p>Проведено: <strong>{{ linked_total|floatformat:"2g" }} ₽</strong> · Остаток: <strong>{{ rest|floatformat:"2g" }} ₽</strong></p>
+  <table class="table">
+    {% for t in linked %}
+      <tr><td><a href="{{ t.get_absolute_url }}">{{ t.date|date:"d.m.Y" }}</a></td><td>{{ t.category }}</td><td class="num">{{ t.amount|floatformat:"2g" }}</td></tr>
+    {% empty %}<tr><td>Операций нет</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

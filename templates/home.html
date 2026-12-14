@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<h1>Сводка за текущий месяц</h1>
+
+<div class="grid cols-3">
+  <div class="card stat stat-income"><span>Доходы</span><strong>{{ month_totals.income|floatformat:"2g" }} ₽</strong></div>
+  <div class="card stat stat-expense"><span>Расходы</span><strong>{{ month_totals.expense|floatformat:"2g" }} ₽</strong></div>
+  <div class="card stat"><span>Результат</span><strong class="{% if month_totals.balance < 0 %}neg{% else %}pos{% endif %}">{{ month_totals.balance|floatformat:"2g" }} ₽</strong></div>
+</div>
+
+<div class="card">
+  <h2>Остатки на счетах</h2>
+  <table class="table">
+    {% for a in accounts %}
+    <tr><td>{{ a.name }}</td><td class="num">{{ a.current_balance|floatformat:"2g" }} ₽</td></tr>
+    {% empty %}<tr><td>Счетов нет</td></tr>{% endfor %}
+  </table>
+</div>
+
+{% if pending_docs %}
+<div class="card">
+  <h2>Документы, ожидающие согласования</h2>
+  <table class="table">
+    {% for d in pending_docs %}
+    <tr><td><a href="{{ d.get_absolute_url }}">{{ d }}</a></td><td>{{ d.counterparty }}</td><td>{{ d.author }}</td><td class="num">{{ d.amount|floatformat:"2g" }} ₽</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="row-between"><h2>Последние операции</h2>
+    <a class="btn btn-primary" href="{% url 'transaction_create' %}">+ Операция</a></div>
+  <table class="table">
+    <tr><th>Дата</th><th>Категория</th><th>Контрагент</th><th>Счёт</th><th class="num">Сумма</th></tr>
+    {% for t in recent %}
+    <tr>
+      <td><a href="{{ t.get_absolute_url }}">{{ t.date|date:"d.m.Y" }}</a></td>
+      <td>{{ t.category }}</td><td>{{ t.counterparty|default:"—" }}</td><td>{{ t.account }}</td>
+      <td class="num {% if t.kind == 'income' %}pos{% else %}neg{% endif %}">{% if t.kind == 'income' %}+{% else %}−{% endif %}{{ t.amount|floatformat:"2g" }}</td>
+    </tr>
+    {% empty %}<tr><td colspan="5">Операций пока нет</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

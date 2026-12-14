@@ -1,0 +1,40 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Учёт финансов{% endblock %} — Финансы предприятия</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{% url 'home' %}">₽ Финансы предприятия</a>
+  {% if user.is_authenticated %}
+  <nav class="nav">
+    <a href="{% url 'home' %}">Главная</a>
+    <a href="{% url 'transaction_list' %}">Операции</a>
+    <a href="{% url 'document_list' %}">Документы</a>
+    <a href="{% url 'counterparty_list' %}">Контрагенты</a>
+    <a href="{% url 'category_list' %}">Категории</a>
+    <a href="{% url 'account_list' %}">Счета</a>
+    <a href="{% url 'report' %}">Отчёты</a>
+    {% if user.is_staff %}<a href="{% url 'admin:index' %}">Админка</a>{% endif %}
+  </nav>
+  <div class="userbox">
+    <span>{{ user.get_full_name|default:user.username }}</span>
+    <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}<button class="link">Выйти</button></form>
+  </div>
+  {% else %}
+  <div class="userbox"><a href="{% url 'login' %}">Вход</a> <a href="{% url 'register' %}">Регистрация</a></div>
+  {% endif %}
+</header>
+
+<main class="container">
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">Система учёта финансов предприятия · Django</footer>
+</body>
+</html>

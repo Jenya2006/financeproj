@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load finance_tags %}
+{% block title %}Операции{% endblock %}
+{% block content %}
+<div class="row-between">
+  <h1>Финансовые операции</h1>
+  <a class="btn btn-primary" href="{% url 'transaction_create' %}">+ Новая операция</a>
+</div>
+
+<form method="get" class="card filters">
+  {% if filter_form.non_field_errors %}<div class="alert alert-error">{{ filter_form.non_field_errors }}</div>{% endif %}
+  <div class="filter-grid">
+    {% for field in filter_form %}
+      <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+        {% for e in field.errors %}<small class="error">{{ e }}</small>{% endfor %}</div>
+    {% endfor %}
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary">Применить</button>
+    <a class="btn" href="{% url 'transaction_list' %}">Сбросить</a>
+  </div>
+</form>
+
+<div class="grid cols-3">
+  <div class="card stat stat-income"><span>Доходы (по фильтру)</span><strong>{{ totals.income|floatformat:"2g" }} ₽</strong></div>
+  <div class="card stat stat-expense"><span>Расходы (по фильтру)</span><strong>{{ totals.expense|floatformat:"2g" }} ₽</strong></div>
+  <div class="card stat"><span>Итого / записей</span><strong class="{% if totals.balance < 0 %}neg{% else %}pos{% endif %}">{{ totals.balance|floatformat:"2g" }} ₽ · {{ totals.count }}</strong></div>
+</div>
+
+<div class="card">
+  <table class="table">
+    <tr>
+      <th><a href="?{% url_replace sort='-date' page=1 %}">Дата ▼</a> <a href="?{% url_replace sort='date' page=1 %}">▲</a></th>
+      <th>Тип</th><th>Категория</th><th>Контрагент</th><th>Счёт</th>
+      <th class="num"><a href="?{% url_replace sort='-amount' page=1 %}">Сумма ▼</a> <a href="?{% url_replace sort='amount' page=1 %}">▲</a></th>
+    </tr>
+    {% for t in object_list %}
+    <tr>
+      <td><a href="{{ t.get_absolute_url }}">{{ t.date|date:"d.m.Y" }}</a></td>
+      <td>{{ t.get_kind_display }}</td><td>{{ t.category }}</td>
+      <td>{{ t.counterparty|default:"—" }}</td><td>{{ t.account }}</td>
+      <td class="num {% if t.kind == 'income' %}pos{% else %}neg{% endif %}">{% if t.kind == 'income' %}+{% else %}−{% endif %}{{ t.amount|floatformat:"2g" }}</td>
+    </tr>
+    {% empty %}<tr><td colspan="6">Операции не найдены</td></tr>{% endfor %}
+  </table>
+  {% include '_pagination.html' %}
+</div>
+{% endblock %}

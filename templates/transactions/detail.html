@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Операция{% endblock %}
+{% block content %}
+<div class="row-between">
+  <h1>Операция № {{ object.pk }}</h1>
+  <div>
+    {% if can_modify %}
+      <a class="btn" href="{% url 'transaction_update' object.pk %}">Изменить</a>
+      <a class="btn btn-danger" href="{% url 'transaction_delete' object.pk %}">Удалить</a>
+    {% endif %}
+    <a class="btn" href="{% url 'transaction_list' %}">К списку</a>
+  </div>
+</div>
+
+<div class="card">
+  <dl class="props">
+    <dt>Дата</dt><dd>{{ object.date|date:"d.m.Y" }}</dd>
+    <dt>Тип</dt><dd>{{ object.get_kind_display }}</dd>
+    <dt>Сумма</dt><dd class="{% if object.kind == 'income' %}pos{% else %}neg{% endif %}"><strong>{{ object.amount|floatformat:"2g" }} ₽</strong></dd>
+    <dt>Категория</dt><dd>{{ object.category }}</dd>
+    <dt>Контрагент</dt><dd>{% if object.counterparty %}<a href="{{ object.counterparty.get_absolute_url }}">{{ object.counterparty }}</a>{% else %}—{% endif %}</dd>
+    <dt>Счёт / касса</dt><dd>{{ object.account }}</dd>
+    <dt>Документ-основание</dt><dd>{% if object.document %}<a href="{{ object.document.get_absolute_url }}">{{ object.document }}</a>{% else %}—{% endif %}</dd>
+    <dt>Назначение</dt><dd>{{ object.description|default:"—" }}</dd>
+    <dt>Создал</dt><dd>{{ object.created_by }}</dd>
+  </dl>
+</div>
+{% endblock %}

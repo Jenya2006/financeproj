@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Вход в систему</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="field"><label for="{{ form.username.id_for_label }}">Логин</label>
+      <input type="text" name="username" id="{{ form.username.id_for_label }}" class="form-control" autofocus required></div>
+    <div class="field"><label for="{{ form.password.id_for_label }}">Пароль</label>
+      <input type="password" name="password" id="{{ form.password.id_for_label }}" class="form-control" required></div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="actions">
+      <button class="btn btn-primary">Войти</button>
+      <a class="btn" href="{% url 'register' %}">Регистрация</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
